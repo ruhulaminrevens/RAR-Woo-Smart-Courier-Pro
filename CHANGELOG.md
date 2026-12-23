@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.2.2 — 2026-12-23
+
+### Fixed
+- **Returned orders ending as Failed.** Two settings decided the order status for a returned parcel: *Courier APIs → On returned set status* and *Rates & Checkout → When a parcel is Returned*. When they disagreed, the order was set to the first and then immediately to the second. Courier APIs → Automation is now the only one, for API updates and for manual edits on the board. On upgrade the old value is moved there if that setting was empty, then removed. Orders already changed are not touched.
+- *On delivered set status* now also applies when staff mark a parcel Delivered. *Mark the order Completed* is used when no delivered status is chosen.
+
+### Added
+- Filter `rwsc_show_order_card`, used by RAR Woo Order Workflow & Notify 2.0.1 so View Order shows courier and tracking once.
+- `tests/integration-return-status.php` (WP-CLI).
+
 ## 3.2.1 — 2026-11-14
 
 ### Fixed

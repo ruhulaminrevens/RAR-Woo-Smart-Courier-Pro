@@ -690,13 +690,18 @@ final class RWSC_Admin {
                                 <?php endforeach; ?>
                             </div>
                             <?php self::toggle( 'auto_complete', __( 'Mark the order Completed when the parcel is Delivered', 'rar-woo-smart-courier' ) ); ?>
-                            <label class="rwsc-lbl"><?php esc_html_e( 'When a parcel is Returned, set the order to', 'rar-woo-smart-courier' ); ?>
-                                <select class="rwsc-input" name="on_return">
-                                    <option value="" <?php selected( $s['on_return'], '' ); ?>><?php esc_html_e( '— leave the order status —', 'rar-woo-smart-courier' ); ?></option>
-                                    <?php foreach ( array( 'cancelled', 'failed', 'on-hold', 'refunded' ) as $st ) : ?>
-                                        <option value="<?php echo esc_attr( $st ); ?>" <?php selected( $s['on_return'], $st ); ?>><?php echo esc_html( wc_get_order_status_name( $st ) ); ?></option>
-                                    <?php endforeach; ?>
-                                </select></label>
+                            <?php $returned_to = RWSC_Shipments::order_status_for( 'returned' ); ?>
+                            <p class="rwsc-help">
+                                <?php
+                                echo esc_html(
+                                    '' !== $returned_to
+                                        /* translators: %s: order status */
+                                        ? sprintf( __( 'When a parcel is Returned, the order becomes: %s.', 'rar-woo-smart-courier' ), wc_get_order_status_name( $returned_to ) )
+                                        : __( 'When a parcel is Returned, the order status is not changed.', 'rar-woo-smart-courier' )
+                                );
+                                ?>
+                                <a href="<?php echo esc_url( admin_url( 'admin.php?page=rwsc-api' ) ); ?>"><?php esc_html_e( 'Change in Courier APIs', 'rar-woo-smart-courier' ); ?></a>
+                            </p>
                             <label class="rwsc-lbl"><?php esc_html_e( 'Warn when a parcel waits for booking longer than (days)', 'rar-woo-smart-courier' ); ?>
                                 <input class="rwsc-input" type="number" min="1" max="30" name="stale_days" value="<?php echo esc_attr( (int) $s['stale_days'] ); ?>" style="max-width:120px"></label>
                         </div>

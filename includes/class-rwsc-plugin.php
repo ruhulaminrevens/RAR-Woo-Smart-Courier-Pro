@@ -97,6 +97,10 @@ final class RAR_Woo_Smart_Courier {
             if ( '' !== $stored && version_compare( $stored, '3.2.0', '<' ) ) {
                 RWSC_Settings::migrate_brand_names();
             }
+            if ( '' !== $stored && version_compare( $stored, '3.2.2', '<' ) ) {
+                RWSC_Dispatch::load();
+                RWSC_Settings::migrate_return_status();
+            }
             update_option( 'rwsc_version', RWSC_VERSION, false );
             if ( class_exists( 'WC_Cache_Helper' ) ) {
                 WC_Cache_Helper::get_transient_version( 'shipping', true );

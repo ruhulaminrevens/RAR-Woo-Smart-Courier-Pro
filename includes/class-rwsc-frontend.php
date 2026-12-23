@@ -78,6 +78,16 @@ final class RWSC_Frontend {
         if ( ! $order instanceof WC_Order || ! RWSC_Settings::on( 'show_account' ) ) {
             return;
         }
+        /**
+         * Lets another plugin that already shows courier and tracking on the same page
+         * (RAR Woo Order Workflow & Notify) replace this card.
+         *
+         * @param bool     $show  Print the Delivery card.
+         * @param WC_Order $order Order.
+         */
+        if ( ! apply_filters( 'rwsc_show_order_card', true, $order ) ) {
+            return;
+        }
         echo self::card( $order ); // phpcs:ignore WordPress.Security.EscapeOutput
     }
 
