@@ -210,6 +210,15 @@ final class RWSC_Api_Settings {
 		return array_key_exists( $key, $all ) ? $all[ $key ] : $default;
 	}
 
+	/** Used once by RWSC_Settings::migrate_return_status(); other saved values stay as they are. */
+	public static function set_status_on_returned( $status ) {
+		$saved                       = get_option( self::OPTION, array() );
+		$saved                       = is_array( $saved ) ? $saved : array();
+		$saved['status_on_returned'] = (string) $status;
+		update_option( self::OPTION, $saved, false );
+		self::$cache = null;
+	}
+
 	/* ---------------- Verified connections ---------------- */
 
 	const VERIFIED_OPTION = 'rwsc_api_verified';

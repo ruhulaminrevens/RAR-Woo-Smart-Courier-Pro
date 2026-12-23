@@ -146,7 +146,6 @@ final class RWSC_Settings {
             'show_email'       => 'yes',
             'auto_assign'      => 'yes',
             'auto_complete'    => 'no',
-            'on_return'        => '',
             'ready_statuses'   => array( 'processing' ),
             'stale_days'       => 2,
             'cod_methods'      => array( 'cod' ),
@@ -319,7 +318,7 @@ final class RWSC_Settings {
      */
     public static function hash() {
         $s = self::all();
-        unset( $s['notify_tracking'], $s['show_account'], $s['show_email'], $s['auto_complete'], $s['on_return'], $s['stale_days'], $s['sender_name'], $s['sender_phone'], $s['sender_address'] );
+        unset( $s['notify_tracking'], $s['show_account'], $s['show_email'], $s['auto_complete'], $s['stale_days'], $s['sender_name'], $s['sender_phone'], $s['sender_address'] );
         return substr( md5( wp_json_encode( $s ) ), 0, 12 );
     }
 
@@ -433,7 +432,6 @@ final class RWSC_Settings {
             'recommend_by' => array( 'smart', 'cheapest', 'priority' ),
             'label_style'  => array( 'detailed', 'compact' ),
             'free_mode'    => array( 'all', 'recommended' ),
-            'on_return'    => array( '', 'cancelled', 'failed', 'on-hold', 'refunded' ),
         );
         foreach ( $choices as $k => $allowed ) {
             if ( isset( $in[ $k ] ) && in_array( (string) $in[ $k ], $allowed, true ) ) {
@@ -552,6 +550,25 @@ final class RWSC_Settings {
     /* ------------------------------------------------------------------ */
     /* Migration                                                           */
     /* ------------------------------------------------------------------ */
+
+    /**
+     * 3.2.2: "When a parcel is Returned" had a second copy here that overruled
+     * Courier APIs → Automation. Move the value there if that one is empty, then
+     * drop it. Idempotent.
+     */
+    public static function migrate_return_status() {
+        $saved = get_option( self::OPTION, null );
+        if ( ! is_array( $saved ) || ! array_key_exists( 'on_return', $saved ) ) {
+            return;
+        }
+        $old = (string) $saved['on_return'];
+        if ( '' !== $old && class_exists( 'RWSC_Api_Settings' ) && '' === (string) RWSC_Api_Settings::get( 'status_on_returned', '' ) ) {
+            RWSC_Api_Settings::set_status_on_returned( 'wc-' . $old );
+        }
+        unset( $saved['on_return'] );
+        update_option( self::OPTION, $saved, false );
+        self::flush();
+    }
 
     /**
      * Upgrade settings saved by v1.x to the v2 structure. Idempotent.

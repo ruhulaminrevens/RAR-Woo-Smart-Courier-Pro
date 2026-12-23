@@ -551,12 +551,12 @@ final class RWSC_Shipments {
 
         // Keep the WooCommerce order status in step (optional).
         if ( ! $args['history'] && in_array( 'status', $changed, true ) ) {
-            if ( 'delivered' === $after['status'] && RWSC_Settings::on( 'auto_complete' ) && ! $order->has_status( array( 'completed', 'cancelled', 'refunded' ) ) ) {
-                $order->update_status( 'completed', __( 'Smart Courier: parcel delivered.', 'rar-woo-smart-courier' ) );
+            $target = self::order_status_for( $after['status'] );
+            if ( 'delivered' === $after['status'] && '' !== $target && ! $order->has_status( array( $target, 'completed', 'cancelled', 'refunded' ) ) ) {
+                $order->update_status( $target, __( 'Smart Courier: parcel delivered.', 'rar-woo-smart-courier' ) );
             }
-            $on_return = (string) RWSC_Settings::get( 'on_return', '' );
-            if ( 'returned' === $after['status'] && '' !== $on_return && ! $order->has_status( $on_return ) ) {
-                $order->update_status( $on_return, __( 'Smart Courier: parcel returned.', 'rar-woo-smart-courier' ) );
+            if ( 'returned' === $after['status'] && '' !== $target && ! $order->has_status( $target ) ) {
+                $order->update_status( $target, __( 'Smart Courier: parcel returned.', 'rar-woo-smart-courier' ) );
             }
             do_action( 'rwsc_shipment_status_changed', $order, $after['status'], $before['status'], $after );
         }
@@ -567,6 +567,28 @@ final class RWSC_Shipments {
             RWSC_Reports::bust();
         }
         return $after;
+    }
+
+    /**
+     * WooCommerce status an order moves to when its parcel is delivered or returned.
+     *
+     * Courier APIs → Automation is the single source, for API updates and manual
+     * edits alike, so one parcel event can never set two different order statuses.
+     * "Mark the order Completed" is used only when no delivered status is chosen there.
+     *
+     * @param string $shipment_status Shipment status.
+     * @return string Status without the wc- prefix, or '' to leave the order alone.
+     */
+    public static function order_status_for( $shipment_status ) {
+        if ( ! in_array( $shipment_status, array( 'delivered', 'returned' ), true ) ) {
+            return '';
+        }
+        $target = class_exists( 'RWSC_Api_Settings' ) ? (string) RWSC_Api_Settings::get( 'status_on_' . $shipment_status, '' ) : '';
+        $target = 0 === strpos( $target, 'wc-' ) ? substr( $target, 3 ) : $target;
+        if ( '' === $target && 'delivered' === $shipment_status && RWSC_Settings::on( 'auto_complete' ) ) {
+            $target = 'completed';
+        }
+        return $target;
     }
 
     public static function customer_message( WC_Order $order, array $s ) {
